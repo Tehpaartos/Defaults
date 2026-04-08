@@ -494,7 +494,13 @@ $TimeZone = $timeZoneMap[$cboTimeZone.SelectedItem]
 
 # ── Execute ────────────────────────────────────────────────────────────────────
 
-# Always apply Windows defaults first — this is the baseline for everything else.
+# Launch winutil first so it opens immediately and runs in parallel while the
+# rest of setup proceeds sequentially in this window.
+if ($chkCtt -and $chkCtt.Checked) {
+    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"irm 'https://christitus.com/win' | iex`""
+}
+
+# Apply Windows defaults baseline.
 Install-WindowsDefaults -Language $Language -TimeZone $TimeZone
 
 # Optional: remove inbox bloatware not on the safe list.
@@ -508,9 +514,3 @@ if ($cboIntent) { Set-SystemHardening -Intent $cboIntent.SelectedItem }
 # OOBE without the Microsoft account requirement. Baseline defaults are already
 # applied at this point so they survive the bypass restart.
 if ($chkBypass -and $chkBypass.Checked) { Invoke-NroBypass }
-
-# winutil is launched in a new window so it can run in parallel while the language
-# pack install (triggered by Install-WindowsDefaults) continues in the background.
-if ($chkCtt -and $chkCtt.Checked) {
-    Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"irm 'https://christitus.com/win' | iex`""
-}
